@@ -17,5 +17,15 @@ resource "azurerm_kusto_eventgrid_data_connection" "kusto_eventgrid_data_connect
   mapping_rule_name               = each.value.mapping_rule_name
   skip_first_record               = each.value.skip_first_record
   table_name                      = each.value.table_name
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
