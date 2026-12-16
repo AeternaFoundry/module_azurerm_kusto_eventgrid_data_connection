@@ -93,6 +93,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kusto_eventgrid_data_connections : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_eventgrid_data_connections : (
         (can(regex("^[a-z][a-z0-9\\-]+$", v.cluster_name))) && (length(v.cluster_name) >= 4 && length(v.cluster_name) <= 22)
       )
     ])
@@ -109,10 +117,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kusto_eventgrid_data_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_eventgrid_data_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.eventhub_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_eventgrid_data_connections : (
         (can(regex("^[a-zA-Z0-9]([-._a-zA-Z0-9]{0,48}[a-zA-Z0-9])?$", v.eventhub_consumer_group_name))) || (contains(["$Default"], v.eventhub_consumer_group_name))
       )
     ])
-    error_message = "any of: The consumer group name can contain only letters, numbers, periods (.), hyphens (-),and underscores (_), up to 50 characters, and it must begin and end with a letter or number.; must be one of: $Default"
+    error_message = "any of: The consumer group name can contain only letters, numbers, periods (.), hyphens (-),and underscores (_), up to 50 characters, and it must begin and end with a letter or number.; must be one of: \"$Default\""
   }
   validation {
     condition = alltrue([
@@ -120,7 +144,7 @@ EOT
         v.blob_storage_event_type == null || (contains(["Microsoft.Storage.BlobCreated", "Microsoft.Storage.BlobRenamed"], v.blob_storage_event_type))
       )
     ])
-    error_message = "must be one of: Microsoft.Storage.BlobCreated, Microsoft.Storage.BlobRenamed"
+    error_message = "must be one of: \"Microsoft.Storage.BlobCreated\", \"Microsoft.Storage.BlobRenamed\""
   }
   validation {
     condition = alltrue([
@@ -144,7 +168,7 @@ EOT
         v.data_format == null || (contains(["APACHEAVRO", "AVRO", "CSV", "JSON", "MULTIJSON", "ORC", "PARQUET", "PSV", "RAW", "SCSV", "SINGLEJSON", "SOHSV", "TSV", "TSVE", "TXT", "W3CLOGFILE"], v.data_format))
       )
     ])
-    error_message = "must be one of: APACHEAVRO, AVRO, CSV, JSON, MULTIJSON, ORC, PARQUET, PSV, RAW, SCSV, SINGLEJSON, SOHSV, TSV, TSVE, TXT, W3CLOGFILE"
+    error_message = "must be one of: \"APACHEAVRO\", \"AVRO\", \"CSV\", \"JSON\", \"MULTIJSON\", \"ORC\", \"PARQUET\", \"PSV\", \"RAW\", \"SCSV\", \"SINGLEJSON\", \"SOHSV\", \"TSV\", \"TSVE\", \"TXT\", \"W3CLOGFILE\""
   }
   validation {
     condition = alltrue([
@@ -152,8 +176,16 @@ EOT
         v.database_routing_type == null || (contains(["Multi", "Single"], v.database_routing_type))
       )
     ])
-    error_message = "must be one of: Multi, Single"
+    error_message = "must be one of: \"Multi\", \"Single\""
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_eventgrid_data_connections : (
+        v.managed_identity_id == null || ((can(regex("^(/[^/]+/[^/]+)+$", v.managed_identity_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.managed_identity_id))))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
